@@ -182,3 +182,6 @@ html,body{
   height:24% !important;
   z-index:6;
 }
+
+/* Hide all Ludo game message text without changing gameplay */
+#ml-status,.ml4-message{display:none!important}

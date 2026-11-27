@@ -584,6 +584,10 @@ function mlPoint(index,radius){
 
 let meharGlowLoop=false;
 
+const meharUserWatermarkImage=new Image();
+meharUserWatermarkImage.onload=()=>{if(meharLudo&&meharLudoCtx)drawMeharBoard();};
+meharUserWatermarkImage.src="/assets/mehar-user-watermark.png";
+
 function drawMeharBoard(){
  if(!meharLudo||!meharLudoCtx)return;
  const c=meharLudoCtx, cell=48;
@@ -616,6 +620,13 @@ function drawMeharBoard(){
  gradient.addColorStop(1,boardTheme[1]);
  c.fillStyle=gradient;
  c.fillRect(0,0,720,720);
+ if(meharUserWatermarkImage.complete&&meharUserWatermarkImage.naturalWidth){
+  c.save();
+  c.globalAlpha=0.18;
+  c.filter="none";
+  c.drawImage(meharUserWatermarkImage,0,0,720,720);
+  c.restore();
+ }
  const wrap=document.querySelector(".ml-board-wrap");
  if(wrap){
   wrap.style.background=boardTheme[0];
