@@ -1,0 +1,15 @@
+.env
+node_modules/
+private-data/
+uploads/
+*.log
+backup/
+public/js/*backup*
+public/js/*.before-*
+public/css/*.before-*
+public/index.html.before-*
+public/assets/mehar-splash-selected
+check-image.js
+dashboard-ready.png
+new-dashboard.png
+dashboard-instructions.txt

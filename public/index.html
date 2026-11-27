@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06102c">
+<title>MEHAR GAMES</title>
+<link rel="stylesheet" href="css/style.css">
+
+<style>
+#mehar-splash-screen {
+ position:fixed; inset:0; z-index:999999;
+ background:#000; display:flex;
+ align-items:center; justify-content:center;
+ opacity:1; transition:opacity .35s ease;
+}
+#mehar-splash-screen img {
+ width:100%; height:100%; object-fit:contain;
+}
+#mehar-splash-screen.hide {opacity:0;pointer-events:none}
+</style>
+
+</head>
+<body>
+
+<div id="mehar-splash-screen">
+ <img src="assets/mehar-splash.png" alt="MEHAR GAMES">
+</div>
+<script>
+setTimeout(function(){
+ const splash=document.getElementById('mehar-splash-screen');
+ if(splash){
+  splash.classList.add('hide');
+  setTimeout(()=>splash.remove(),400);
+ }
+},5000);
+</script>
+
+<main class="poster">
+<img src="assets/mehar-3d-dashboard.png" alt="MEHAR GAMES">
+<button class="settings" onclick="showSettings()" aria-label="Settings"></button>
+<button class="ludo" onclick="openGame('ludo')" aria-label="Ludo"></button>
+<button class="snakes" onclick="openGame('snakes')" aria-label="Snakes and Ladders"></button>
+<button class="carrom" onclick="openGame('carrom')" aria-label="Carrom"></button>
+</main>
+<script src="js/app.js?v=20261127fix1"></script>
+</body>
+</html>

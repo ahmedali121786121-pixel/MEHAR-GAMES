@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEHAR GAMES - Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#050b1d;color:#fff;font-family:Arial,sans-serif}
+.wrap{max-width:700px;margin:25px auto}
+h1{color:#f5c75e;text-align:center}
+.panel{background:#101b36;border:1px solid #b88b36;border-radius:15px;padding:20px;margin:15px 0}
+input,button{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:0;font-size:16px}
+input{background:#fff;color:#111}
+button{background:#d7a83e;color:#111;font-weight:bold}
+button.reject{background:#a83242;color:white}
+.request{border-top:1px solid #39435b;padding:15px 0}
+.request img{display:block;max-width:100%;max-height:300px;margin:12px 0;border-radius:8px}
+.small{color:#b8c2d8;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>MEHAR GAMES</h1>
+<div class="panel" id="loginBox">
+<h2>Admin Login</h2>
+<input id="password" type="password" placeholder="Enter Admin Password">
+<button onclick="login()">LOGIN</button>
+<p id="loginMessage" class="small"></p>
+</div>
+<div class="panel hidden" id="dashboard">
+<h2>Payment Requests</h2>
+<button onclick="loadRequests()">Refresh Requests</button>
+<button onclick="logout()">Logout</button>
+<div id="requests">Loading...</div>
+</div>
+</div>
+<script>
+async function login(){
+ const message=document.getElementById('loginMessage');
+ try{
+  const response=await fetch('/api/admin/login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({password:document.getElementById('password').value})
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error);
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+  loadRequests();
+ }catch(error){message.textContent=error.message;}
+}
+async function loadRequests(){
+ const box=document.getElementById('requests');
+ try{
+  const response=await fetch('/api/admin/requests');
+  if(!response.ok) throw new Error('Please login again');
+  const requests=await response.json();
+  box.innerHTML='';
+  if(!requests.length){box.textContent='No payment requests yet.';return;}
+  requests.reverse().forEach(item=>{
+   const card=document.createElement('div');
+   card.className='request';
+   const title=document.createElement('h3');
+   title.textContent=item.name+' — '+item.mobile;
+   const status=document.createElement('p');
+   status.textContent='Status: '+item.status;
+   const date=document.createElement('p');
+   date.className='small';
+   date.textContent=new Date(item.createdAt).toLocaleString();
+   card.append(title,status,date);
+   const image=document.createElement('img');
+   image.src='/api/admin/slip/'+encodeURIComponent(item.screenshot);
+   image.alt='Payment screenshot';
+   card.append(image);
+   if(item.status==='pending'){
+    const approve=document.createElement('button');
+    approve.textContent='APPROVE PLUS';
+    approve.onclick=()=>decide(item.id,'approved');
+    const reject=document.createElement('button');
+    reject.textContent='REJECT';
+    reject.className='reject';
+    reject.onclick=()=>decide(item.id,'rejected');
+    card.append(approve,reject);
+   }
+   box.append(card);
+  });
+ }catch(error){box.textContent=error.message;}
+}
+async function decide(id,decision){
+ if(!confirm('Confirm '+decision+'?'))return;
+ const response=await fetch('/api/admin/requests/'+encodeURIComponent(id)+'/decision',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({decision})
+ });
+ const data=await response.json();
+ if(!response.ok){alert(data.error);return;}
+ alert('Request '+decision);
+ loadRequests();
+}
+async function logout(){
+ await fetch('/api/admin/logout',{method:'POST'});
+ document.getElementById('dashboard').classList.add('hidden');
+ document.getElementById('loginBox').classList.remove('hidden');
+ document.getElementById('password').value='';
+}
+</script>
+</body>
+</html>
